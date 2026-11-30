@@ -5,8 +5,8 @@
 > consumir el motor desde la API. Pensado para que Nelson (API) y Seba (backend)
 > entiendan lo realizado sin necesidad de revisar el código línea por línea.
 
-Este documento acompaña al **Plan Definitivo de Actividades** (sección *Hito 1 ·
-A. Motor de Generación*). Ante cualquier duda, el Plan y el DAS §3 son la fuente
+Este documento acompaña al **Plan Definitivo de Actividades** (sección _Hito 1 ·
+A. Motor de Generación_). Ante cualquier duda, el Plan y el DAS §3 son la fuente
 de verdad.
 
 ---
@@ -26,12 +26,12 @@ posteriores.
 
 ## 2. Decisiones técnicas
 
-| Decisión | Elección | Motivo |
-| :--- | :--- | :--- |
-| Módulo Go | `github.com/Sembit26/ms-reportes/apps/api` | Remoto de trabajo actual. Se renombrará al nombre definitivo del servicio bajo `github.com/PINGESO-CIVIL/<servicio>/...` al traspasar el repo (tarea de Seba, Hito 0). |
-| Versión de Go | `go 1.26.0` | La librería de Excel (`excelize v2.11.1`) exige Go ≥ 1.26. El DAS §3 fija la imagen `golang:1.26.5-alpine3.23` (toolchain `go1.26.5`) para el Dockerfile. |
-| Librería PDF | `github.com/go-pdf/fpdf v0.9.0` | Estándar, ligera y bien mantenida para generar PDF simples. |
-| Librería Excel | `github.com/xuri/excelize/v2 v2.11.1` | La librería de referencia para XLSX en Go. |
+| Decisión       | Elección                                   | Motivo                                                                                                                                                                 |
+| :------------- | :----------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Módulo Go      | `github.com/Sembit26/ms-reportes/apps/api` | Remoto de trabajo actual. Se renombrará al nombre definitivo del servicio bajo `github.com/PINGESO-CIVIL/<servicio>/...` al traspasar el repo (tarea de Seba, Hito 0). |
+| Versión de Go  | `go 1.26.0`                                | La librería de Excel (`excelize v2.11.1`) exige Go ≥ 1.26. El DAS §3 fija la imagen `golang:1.26.5-alpine3.23` (toolchain `go1.26.5`) para el Dockerfile.              |
+| Librería PDF   | `github.com/go-pdf/fpdf v0.9.0`            | Estándar, ligera y bien mantenida para generar PDF simples.                                                                                                            |
+| Librería Excel | `github.com/xuri/excelize/v2 v2.11.1`      | La librería de referencia para XLSX en Go.                                                                                                                             |
 
 ---
 
@@ -53,7 +53,7 @@ apps/api/
 
 > `reporte-basico.json` vive en `internal/service/testdata/` como **fixture de
 > prueba** (no suelto en la raíz del repo, tal como exige el plan). En el Hito 2,
-> los archivos *golden* de las pruebas E2E irán en `apps/api/e2e/testdata/`.
+> los archivos _golden_ de las pruebas E2E irán en `apps/api/e2e/testdata/`.
 
 ### Qué hace cada archivo
 
@@ -152,7 +152,7 @@ Se rechaza (con `ErrPlantillaInvalida`) cuando:
 ### Datos con claves faltantes
 
 Si una fila de `datos` **no tiene** una clave definida en `columnas`, el motor
-escribe una **celda vacía (`""`)** en esa posición. Nunca produce un *panic*
+escribe una **celda vacía (`""`)** en esa posición. Nunca produce un _panic_
 ni un error.
 
 ### Cancelación / timeout
@@ -178,20 +178,20 @@ cada fila.
 
 El contenido se distribuye así en la hoja `Reporte`:
 
-| Fila | Contenido |
-| :--- | :--- |
-| 1 | Título del reporte |
-| 2 | Encabezados de las columnas |
+| Fila          | Contenido                     |
+| :------------ | :---------------------------- |
+| 1             | Título del reporte            |
+| 2             | Encabezados de las columnas   |
 | 3 en adelante | Un registro de datos por fila |
 
 Ejemplo con `reporte-basico.json`:
 
-| A | B |
-| :--- | :--- |
-| Resumen de documentos | |
-| Código | Estado |
-| DOC-001 | Aprobado |
-| DOC-002 | Pendiente |
+| A                     | B         |
+| :-------------------- | :-------- |
+| Resumen de documentos |           |
+| Código                | Estado    |
+| DOC-001               | Aprobado  |
+| DOC-002               | Pendiente |
 
 - El archivo es un ZIP (firma `PK`), como todo `.xlsx` válido.
 
@@ -203,14 +203,14 @@ Ubicadas en `apps/api/internal/service/reporte_test.go`. Usan el caso
 `testdata/reporte-basico.json` (título "Resumen de documentos", columnas
 `Código` y `Estado`, filas `DOC-001/Aprobado` y `DOC-002/Pendiente`).
 
-| Prueba | Qué verifica |
-| :--- | :--- |
-| `TestGenerarPDF_ConCasoBasico` | El PDF no está vacío y comienza con `%PDF`. |
-| `TestGenerarXLSX_ConCasoBasico` | El XLSX comienza con `PK` y, al abrirlo con `excelize`, contiene exactamente título, encabezados y valores. |
-| `TestGenerar_FormatoInvalido` | `"docx"` y `""` devuelven `ErrFormatoNoSoportado`. |
-| `TestGenerar_PlantillaInvalida` | Plantillas sin columnas o sin título devuelven `ErrPlantillaInvalida`. |
-| `TestGenerar_FilaConCampoFaltante` | Una fila incompleta no provoca *panic* y genera el archivo. |
-| `TestGenerar_ContextoCancelado` | Un contexto cancelado detiene la ejecución con error. |
+| Prueba                             | Qué verifica                                                                                                |
+| :--------------------------------- | :---------------------------------------------------------------------------------------------------------- |
+| `TestGenerarPDF_ConCasoBasico`     | El PDF no está vacío y comienza con `%PDF`.                                                                 |
+| `TestGenerarXLSX_ConCasoBasico`    | El XLSX comienza con `PK` y, al abrirlo con `excelize`, contiene exactamente título, encabezados y valores. |
+| `TestGenerar_FormatoInvalido`      | `"docx"` y `""` devuelven `ErrFormatoNoSoportado`.                                                          |
+| `TestGenerar_PlantillaInvalida`    | Plantillas sin columnas o sin título devuelven `ErrPlantillaInvalida`.                                      |
+| `TestGenerar_FilaConCampoFaltante` | Una fila incompleta no provoca _panic_ y genera el archivo.                                                 |
+| `TestGenerar_ContextoCancelado`    | Un contexto cancelado detiene la ejecución con error.                                                       |
 
 ---
 
