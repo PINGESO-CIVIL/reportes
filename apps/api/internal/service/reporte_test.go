@@ -10,7 +10,7 @@ import (
 
 	"github.com/xuri/excelize/v2"
 
-	"github.com/Sembit26/ms-reportes/apps/api/internal/service"
+	"github.com/PINGESO-CIVIL/ms-reportes/apps/api/internal/service"
 )
 
 // casoBasico refleja la estructura del archivo testdata/reporte-basico.json.
