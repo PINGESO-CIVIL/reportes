@@ -16,14 +16,14 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-hook-form": "7.83.0",
-    "react-router": "8.3.0"
+    "react-router": "8.5.1"
   },
   "devDependencies": {
     "@playwright/test": "1.62.0",
     "@stoplight/prism-cli": "5.16.0",
     "@tailwindcss/vite": "4.3.3",
-    "@types/react": "19.1.17",
-    "@types/react-dom": "19.1.11",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
     "@vitejs/plugin-react": "6.0.4",
     "@vitest/coverage-v8": "4.1.10",
     "msw": "2.15.0",
