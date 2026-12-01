@@ -16,3 +16,12 @@
 - **Campo faltante en una fila.** Una prueba unitaria cubre la generación con una fila incompleta.
 - **Contexto cancelado.** El motor devuelve un error si el contexto ya está cancelado.
 - **Archivos de salida.** Las pruebas verifican la generación de PDF y XLSX con los datos de prueba del repositorio.
+
+## Descarga HTTP en Hito 1
+
+| Caso                                           | Comportamiento                                                                                                          | Verificación                                                   |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Formato fuera de PDF/XLSX o plantilla inválida | Huma y el motor rechazan la solicitud con HTTP 422.                                                                     | `TestDescargaReporte/csv` y pruebas unitarias del motor.       |
+| Solicitud demasiado grande                     | Huma limita el cuerpo a 1 MiB y devuelve HTTP 413 si lo supera.                                                         | Enviar un cuerpo de más de 1 MiB a `POST /api/reportes`.       |
+| Error al generar el archivo                    | La API devuelve HTTP 500 sin exponer el error interno.                                                                  | Pendiente: inyectar un error del generador y comprobar el 500. |
+| Tiempo de generación agotado                   | La API pasa un contexto de cinco segundos al motor y devuelve HTTP 504 si el motor informa cancelación o plazo agotado. | Prueba del motor con contexto cancelado.                       |

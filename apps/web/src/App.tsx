@@ -1,3 +1,5 @@
+import { DescargaReportes } from "./componentes/descarga-reportes/descarga-reportes"
+import ejemplo from "./reporte-basico.json"
 import { EstadoServicio } from "./componentes/estado-servicio/estado-servicio"
 
 export function App() {
@@ -10,6 +12,11 @@ export function App() {
       <div className="mt-6">
         <EstadoServicio baseUrl="" />
       </div>
+      <DescargaReportes
+        baseUrl=""
+        contexto={{ permisos: ["reportes:generar"] }}
+        ejemplo={ejemplo}
+      />
     </main>
   )
 }

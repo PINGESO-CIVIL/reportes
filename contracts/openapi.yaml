@@ -1,5 +1,25 @@
 components:
   schemas:
+    ColumnaReporte:
+      additionalProperties: false
+      properties:
+        campo:
+          examples:
+            - codigo
+          maxLength: 128
+          minLength: 1
+          pattern: ^[A-Za-z_][A-Za-z0-9_]*$
+          type: string
+        encabezado:
+          examples:
+            - Código
+          maxLength: 120
+          minLength: 1
+          type: string
+      required:
+        - campo
+        - encabezado
+      type: object
     ErrorDetail:
       additionalProperties: false
       properties:
@@ -59,6 +79,33 @@ components:
           format: uri
           type: string
       type: object
+    PlantillaStruct:
+      additionalProperties: false
+      properties:
+        columnas:
+          items:
+            $ref: "#/components/schemas/ColumnaReporte"
+          maxItems: 30
+          minItems: 1
+          type:
+            - array
+            - "null"
+        id:
+          examples:
+            - 550e8400-e29b-41d4-a716-446655440000
+          format: uuid
+          type: string
+        titulo:
+          examples:
+            - Resumen de documentos
+          maxLength: 120
+          minLength: 1
+          type: string
+      required:
+        - id
+        - titulo
+        - columnas
+      type: object
     RespuestaDisponibilidadBody:
       additionalProperties: false
       properties:
@@ -113,12 +160,102 @@ components:
         - servicio
         - version
       type: object
+    SolicitudReporteBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - https://example.com/api/schemas/SolicitudReporteBody.json
+          format: uri
+          readOnly: true
+          type: string
+        datos:
+          items:
+            additionalProperties: {}
+            type: object
+          maxItems: 1000
+          type:
+            - array
+            - "null"
+        formato:
+          enum:
+            - pdf
+            - xlsx
+          examples:
+            - pdf
+          type: string
+        plantilla:
+          $ref: "#/components/schemas/PlantillaStruct"
+      required:
+        - formato
+        - plantilla
+        - datos
+      type: object
 info:
   description: API del microservicio MS Reportes (PINGESO Civil, Grupo 1).
   title: MS Reportes
   version: dev
 openapi: 3.1.0
 paths:
+  /api/reportes:
+    post:
+      operationId: generar-reporte
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitudReporteBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/pdf:
+              schema:
+                contentMediaType: application/octet-stream
+                format: binary
+                type: string
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                contentMediaType: application/octet-stream
+                format: binary
+                type: string
+          description: Archivo generado
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Content-Type:
+              schema:
+                type: string
+        "413":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Request Entity Too Large
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "504":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Gateway Timeout
+      summary: Genera y descarga un reporte PDF o XLSX
+      tags:
+        - Reportes
+      x-permiso: reportes:generar
   /healthz:
     get:
       operationId: obtener-salud-proceso
