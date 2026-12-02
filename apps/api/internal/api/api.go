@@ -103,6 +103,8 @@ func NuevoRouter(deps Dependencias) (http.Handler, huma.API) {
 		return resp, nil
 	})
 
+	registrarReportes(api, service.NuevoGeneradorReportes())
+
 	return conObservabilidad(version, logger, mux), api
 }
 

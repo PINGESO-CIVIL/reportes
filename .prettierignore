@@ -8,3 +8,6 @@ apps/api/internal/repository
 contracts/openapi.yaml
 coverage.out
 .gocover
+contracts/externos/*.yaml
+apps/web/src/api/gestor-de-info.d.ts
+apps/web/src/api/plantillas.d.ts
