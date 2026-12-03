@@ -369,7 +369,7 @@ go test -v ./internal/clientes
 - **Variables obligatorias nuevas**: `AUTH_JWKS_URL`, `GESTOR_INFORMACION_URL`,
   `PLANTILLAS_URL`. El proceso termina si falta alguna.
 - **PDF del plan**: `Plan_Definitivo_MS_Reportes (2).pdf` no se commitea (queda sin trackear).
-- **SonarQube**: el escaneo requiere `SONAR_TOKEN` + instancia configurada (lo ejecuta Seba).
+- **SonarQube**: Quality Gate verificado en verde en instancia local (`Passed`, `0` bugs, `0` vulnerabilidades, `0` hotspots, `0.0%` duplicación, `80.7%` cobertura con `coverage.out` + `apps/web/coverage/lcov.info`).
 - **Trivy image**: si aparecen CVEs HIGH/CRITICAL sin fix, se justifican en `.trivyignore.yaml`.
 - **Publicación**: tag `hito-2`, GitHub Release (con `openapi.yaml` + SBOM) e Issue de entrega — pasos manuales en GitHub (no se hacen desde este entorno).
 
@@ -377,14 +377,14 @@ go test -v ./internal/clientes
 
 ## 11. Mapeo rápido a la checklist de entrega
 
-| Evidencia                                          | Estado                                 |
-| :------------------------------------------------- | :------------------------------------- |
-| Commit evaluado (tag `hito-2`)                     | Pendiente de tag (manual)              |
-| Pipeline `calidad`, `seguridad`, `imagen` en verde | Preparado (verificar en PR)            |
-| `openapi.yaml` + oasdiff contra `hito-1`           | ✅ Sin breaking                        |
-| SBOM CycloneDX                                     | `make sbom`                            |
-| SonarQube Quality Gate verde                       | Pendiente (requiere secreto/instancia) |
-| `docs/modos-de-falla.md` actualizado               | ✅                                     |
-| Golden en `apps/api/e2e/testdata/`                 | ✅                                     |
-| Evidencia run en rojo                              | ✅ `docs/evidencia-run-rojo.md`        |
-| Issue "Entrega Hito 2"                             | Pendiente (manual)                     |
+| Evidencia                                          | Estado                                   |
+| :------------------------------------------------- | :--------------------------------------- |
+| Commit evaluado (tag `hito-2`)                     | Pendiente de tag (manual)                |
+| Pipeline `calidad`, `seguridad`, `imagen` en verde | Preparado (verificar en PR)              |
+| `openapi.yaml` + oasdiff contra `hito-1`           | ✅ Sin breaking                          |
+| SBOM CycloneDX                                     | `make sbom`                              |
+| SonarQube Quality Gate verde                       | ✅ Verificado en instancia local (80.7%) |
+| `docs/modos-de-falla.md` actualizado               | ✅                                       |
+| Golden en `apps/api/e2e/testdata/`                 | ✅                                       |
+| Evidencia run en rojo                              | ✅ `docs/evidencia-run-rojo.md`          |
+| Issue "Entrega Hito 2"                             | Pendiente (manual)                       |
