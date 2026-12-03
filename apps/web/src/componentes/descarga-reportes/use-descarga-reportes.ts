@@ -1,10 +1,11 @@
 import { useState } from "react"
-import { descargarReporte, type SolicitudReporte } from "./descarga-reportes.api"
+import {
+  descargarReporte,
+  type EjemploReporte,
+  type SolicitudReporte,
+} from "./descarga-reportes.api"
 
-export function useDescargaReportes(
-  baseUrl: string,
-  ejemplo: Omit<SolicitudReporte, "formato">,
-) {
+export function useDescargaReportes(baseUrl: string, ejemplo: EjemploReporte) {
   const [ocupado, setOcupado] = useState(false)
   const [error, setError] = useState<string | null>(null)
 

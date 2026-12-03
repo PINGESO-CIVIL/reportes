@@ -112,7 +112,21 @@ export interface components {
              */
             type: string;
         };
-        PlantillaStruct: {
+        OrigenReporte: {
+            /**
+             * Format: uuid
+             * @description Identificador del lote cuyos registros se consultan en MS Gestor de Información (G2).
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            lote_id?: string;
+            /**
+             * Format: uuid
+             * @description Identificador de la plantilla en MS Plantillas (G3).
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            plantilla_id?: string;
+        };
+        PlantillaReporte: {
             columnas: components["schemas"]["ColumnaReporte"][] | null;
             /**
              * Format: uuid
@@ -170,7 +184,7 @@ export interface components {
              * @example https://example.com/api/schemas/SolicitudReporteBody.json
              */
             readonly $schema?: string;
-            datos: {
+            datos?: {
                 [key: string]: unknown;
             }[] | null;
             /**
@@ -178,7 +192,8 @@ export interface components {
              * @enum {string}
              */
             formato: "pdf" | "xlsx";
-            plantilla: components["schemas"]["PlantillaStruct"];
+            origen?: components["schemas"]["OrigenReporte"];
+            plantilla?: components["schemas"]["PlantillaReporte"];
         };
     };
     responses: never;
@@ -214,6 +229,24 @@ export interface operations {
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
             /** @description Request Entity Too Large */
             413: {
                 headers: {
@@ -234,6 +267,15 @@ export interface operations {
             };
             /** @description Internal Server Error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
                 headers: {
                     [name: string]: unknown;
                 };

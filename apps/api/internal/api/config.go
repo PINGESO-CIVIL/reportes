@@ -26,6 +26,9 @@ func CargarConfiguracion(obtenerEnv func(string) string) (Configuracion, error) 
 		"DATABASE_URL",
 		"FRONTEND_URL",
 		"TZ",
+		"AUTH_JWKS_URL",
+		"GESTOR_INFORMACION_URL",
+		"PLANTILLAS_URL",
 	}
 
 	var faltantes []string

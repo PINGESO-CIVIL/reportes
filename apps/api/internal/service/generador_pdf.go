@@ -24,7 +24,13 @@ func generarPDF(ctx context.Context, plantilla Plantilla, datos []map[string]any
 
 	pdf.SetFont("Helvetica", "B", 16)
 	pdf.CellFormat(0, 10, traducir(plantilla.Titulo), "", 1, "C", false, 0, "")
-	pdf.Ln(4)
+	pdf.Ln(1)
+
+	if !plantilla.GeneradoEn.IsZero() {
+		pdf.SetFont("Helvetica", "", 9)
+		pdf.CellFormat(0, 5, traducir("Generado: "+textoGenerado(plantilla.GeneradoEn)), "", 1, "C", false, 0, "")
+		pdf.Ln(2)
+	}
 
 	anchoPagina, _ := pdf.GetPageSize()
 	margenIzquierdo, _, margenDerecho, _ := pdf.GetMargins()

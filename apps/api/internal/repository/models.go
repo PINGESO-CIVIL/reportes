@@ -3,3 +3,19 @@
 //   sqlc v1.29.0
 
 package repository
+
+import (
+	"time"
+
+	"github.com/google/uuid"
+)
+
+type AuditoriaReporte struct {
+	ID               uuid.UUID
+	UsuarioID        uuid.UUID
+	PlantillaID      uuid.UUID
+	PlantillaVersion int32
+	Formato          string
+	TamanoBytes      int64
+	CreadoEn         time.Time
+}

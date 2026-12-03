@@ -5,6 +5,7 @@ apps/web/coverage
 apps/web/src/api/schema.d.ts
 apps/web/src/components/ui
 apps/api/internal/repository
+apps/api/e2e/testdata/*.golden.md
 contracts/openapi.yaml
 coverage.out
 .gocover

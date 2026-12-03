@@ -16,11 +16,17 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/PINGESO-CIVIL/ms-reportes/apps/api/internal/api"
+	"github.com/PINGESO-CIVIL/ms-reportes/apps/api/internal/auth"
+	"github.com/PINGESO-CIVIL/ms-reportes/apps/api/internal/clientes/gestorinfo"
+	"github.com/PINGESO-CIVIL/ms-reportes/apps/api/internal/clientes/plantillas"
 	"github.com/PINGESO-CIVIL/ms-reportes/apps/api/internal/service"
 	"github.com/PINGESO-CIVIL/ms-reportes/apps/api/internal/store"
 )
 
 var version = "dev"
+
+// timeoutProveedores es el plazo máximo de las llamadas salientes a G2 y G3.
+const timeoutProveedores = 5 * time.Second
 
 func main() {
 	rutaOpenAPI := flag.String("export-openapi", "", "Exporta el contrato OpenAPI 3.1 en YAML y termina.")
@@ -51,14 +57,40 @@ func main() {
 	}
 	defer pool.Close()
 
+	autenticador, err := auth.NuevoAutenticador(ctx, cfg.AuthJWKSURL)
+	if err != nil {
+		logger.Error("error_autenticador", slog.String("error", err.Error()))
+		os.Exit(1)
+	}
+
+	proveedorPlantillas, err := plantillas.NuevoAdaptadorPlantillas(cfg.PlantillasURL, timeoutProveedores)
+	if err != nil {
+		logger.Error("error_cliente_plantillas", slog.String("error", err.Error()))
+		os.Exit(1)
+	}
+	proveedorDatos, err := gestorinfo.NuevoAdaptadorDatos(cfg.GestorInformacionURL, timeoutProveedores)
+	if err != nil {
+		logger.Error("error_cliente_gestor", slog.String("error", err.Error()))
+		os.Exit(1)
+	}
+
+	servicioReportes := service.NuevoServicioReporte(
+		service.NuevoGeneradorReportes(),
+		proveedorPlantillas,
+		proveedorDatos,
+		store.NuevoAlmacenAuditoria(pool),
+	)
+
 	almacenSalud := store.NuevoAlmacenSalud(pool)
 	servicioSalud := service.NuevoServicioSalud(almacenSalud)
 
 	manejador, _ := api.NuevoRouter(api.Dependencias{
-		Version:  version,
-		Ambiente: cfg.Ambiente,
-		Salud:    servicioSalud,
-		Logger:   logger,
+		Version:      version,
+		Ambiente:     cfg.Ambiente,
+		Salud:        servicioSalud,
+		Reportes:     servicioReportes,
+		Autenticador: autenticador,
+		Logger:       logger,
 	})
 
 	servidor := &http.Server{
