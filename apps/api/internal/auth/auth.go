@@ -66,7 +66,7 @@ func (a *Autenticador) Autenticar(ctx context.Context, tokenString string) (Iden
 		return Identidad{}, errors.New("autenticador no inicializado")
 	}
 
-	token, err := jwt.Parse(tokenString, a.jwks.Keyfunc)
+	token, err := jwt.Parse(tokenString, a.jwks.Keyfunc, jwt.WithValidMethods([]string{"EdDSA", "RS256"}))
 	if err != nil || !token.Valid {
 		return Identidad{}, ErrTokenInvalido
 	}

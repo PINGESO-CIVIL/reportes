@@ -88,7 +88,7 @@ func prepararBaseDatos(t *testing.T, ctx context.Context) string {
 		return dsn
 	}
 
-	contenedor, err := postgres.Run(ctx, "postgres:17.11",
+	contenedor, err := postgres.Run(ctx, "postgres:17.11@sha256:ff87138949ad9a46f32ff23bd6852b52ce024a13dffe9b4087be98292cdd3b4f",
 		postgres.WithDatabase("reportes"),
 		postgres.WithUsername("reportes"),
 		postgres.WithPassword("clave-e2e"),

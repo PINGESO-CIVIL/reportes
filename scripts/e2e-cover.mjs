@@ -19,7 +19,7 @@ execFileSync("go", ["build", "-cover", "-o", binPath, "./cmd/api"], {
   stdio: "inherit",
 })
 
-execFileSync("go", ["test", "-v", "./e2e/..."], {
+execFileSync("go", ["test", "-count=1", "-v", "./e2e/..."], {
   cwd: apiDir,
   stdio: "inherit",
   env: {

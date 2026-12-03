@@ -5,6 +5,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/golang-jwt/jwt/v5"
+
 	"github.com/PINGESO-CIVIL/ms-reportes/apps/api/internal/testutil"
 )
 
@@ -50,5 +52,17 @@ func TestAutenticarRechazaTokensInvalidos(t *testing.T) {
 	}
 	if _, err := autenticador.Autenticar(context.Background(), "token-no-valido"); err != ErrTokenInvalido {
 		t.Errorf("se esperaba ErrTokenInvalido, se obtuvo %v", err)
+	}
+
+	tokenHS256, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+		"sub":      "550e8400-e29b-41d4-a716-446655440000",
+		"permisos": []string{"reportes:generar"},
+		"exp":      time.Now().Add(time.Hour).Unix(),
+	}).SignedString([]byte("clave-simetrica-no-permitida"))
+	if err != nil {
+		t.Fatalf("no se pudo firmar token HS256 de prueba: %v", err)
+	}
+	if _, err := autenticador.Autenticar(context.Background(), tokenHS256); err != ErrTokenInvalido {
+		t.Errorf("se esperaba ErrTokenInvalido para algoritmo HS256, se obtuvo %v", err)
 	}
 }

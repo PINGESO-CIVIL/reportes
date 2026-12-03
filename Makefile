@@ -17,5 +17,5 @@ sbom:
 	docker build -f apps/api/Dockerfile --build-arg VERSION=hito-2 -t api:sbom .
 	docker build -f apps/web/Dockerfile -t web:sbom .
 	mkdir -p sbom
-	docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:v0.76.1 image --format cyclonedx --output sbom/api.cdx.json api:sbom
-	docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:v0.76.1 image --format cyclonedx --output sbom/web.cdx.json web:sbom
+	docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$(CURDIR)/sbom:/sbom" aquasec/trivy:0.76.1 image --format cyclonedx --output /sbom/api.cdx.json api:sbom
+	docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$(CURDIR)/sbom:/sbom" aquasec/trivy:0.76.1 image --format cyclonedx --output /sbom/web.cdx.json web:sbom

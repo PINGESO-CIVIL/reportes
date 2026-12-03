@@ -12,3 +12,4 @@ coverage.out
 contracts/externos/*.yaml
 apps/web/src/api/gestor-de-info.d.ts
 apps/web/src/api/plantillas.d.ts
+sbom

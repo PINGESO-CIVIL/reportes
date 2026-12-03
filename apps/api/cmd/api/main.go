@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"syscall"
 	"time"
+	_ "time/tzdata"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -46,6 +47,13 @@ func main() {
 		logger.Error("configuracion_invalida", slog.String("error", err.Error()))
 		os.Exit(1)
 	}
+
+	ubicacion, err := time.LoadLocation(cfg.ZonaHoraria)
+	if err != nil {
+		logger.Error("zona_horaria_invalida", slog.String("tz", cfg.ZonaHoraria), slog.String("error", err.Error()))
+		os.Exit(1)
+	}
+	time.Local = ubicacion
 
 	ctx, detener := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer detener()
