@@ -79,7 +79,23 @@ components:
           format: uri
           type: string
       type: object
-    PlantillaStruct:
+    OrigenReporte:
+      additionalProperties: false
+      properties:
+        lote_id:
+          description: Identificador del lote cuyos registros se consultan en MS Gestor de Información (G2).
+          examples:
+            - 550e8400-e29b-41d4-a716-446655440000
+          format: uuid
+          type: string
+        plantilla_id:
+          description: Identificador de la plantilla en MS Plantillas (G3).
+          examples:
+            - 550e8400-e29b-41d4-a716-446655440000
+          format: uuid
+          type: string
+      type: object
+    PlantillaReporte:
       additionalProperties: false
       properties:
         columnas:
@@ -185,12 +201,12 @@ components:
           examples:
             - pdf
           type: string
+        origen:
+          $ref: "#/components/schemas/OrigenReporte"
         plantilla:
-          $ref: "#/components/schemas/PlantillaStruct"
+          $ref: "#/components/schemas/PlantillaReporte"
       required:
         - formato
-        - plantilla
-        - datos
       type: object
 info:
   description: API del microservicio MS Reportes (PINGESO Civil, Grupo 1).
@@ -228,6 +244,18 @@ paths:
             Content-Type:
               schema:
                 type: string
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
         "413":
           content:
             application/problem+json:
@@ -246,6 +274,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorModel"
           description: Internal Server Error
+        "502":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Gateway
         "504":
           content:
             application/problem+json:

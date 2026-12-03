@@ -14,6 +14,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humago"
 
+	"github.com/PINGESO-CIVIL/ms-reportes/apps/api/internal/auth"
 	"github.com/PINGESO-CIVIL/ms-reportes/apps/api/internal/service"
 )
 
@@ -21,10 +22,12 @@ const nombreServicio = "ms-reportes"
 
 // Dependencias agrupa las dependencias necesarias para construir el router HTTP.
 type Dependencias struct {
-	Version  string
-	Ambiente string
-	Salud    *service.ServicioSalud
-	Logger   *slog.Logger
+	Version      string
+	Ambiente     string
+	Salud        *service.ServicioSalud
+	Reportes     *service.ServicioReporte
+	Autenticador *auth.Autenticador
+	Logger       *slog.Logger
 }
 
 // RespuestaSalud representa el estado de vida del proceso.
@@ -103,7 +106,7 @@ func NuevoRouter(deps Dependencias) (http.Handler, huma.API) {
 		return resp, nil
 	})
 
-	registrarReportes(api, service.NuevoGeneradorReportes())
+	registrarReportes(api, deps.Reportes, deps.Autenticador)
 
 	return conObservabilidad(version, logger, mux), api
 }
@@ -126,6 +129,11 @@ func conObservabilidad(version string, logger *slog.Logger, siguiente http.Handl
 			requestID = nuevoRequestID()
 		}
 		w.Header().Set("X-Request-Id", requestID)
+		if r.Header.Get("X-Request-Id") == "" {
+			// Dejamos el identificador disponible en la petición para que los
+			// clientes salientes reenvíen la misma correlación.
+			r.Header.Set("X-Request-Id", requestID)
+		}
 
 		reg := &registradorEstado{
 			ResponseWriter: w,

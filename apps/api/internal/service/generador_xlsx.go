@@ -42,9 +42,21 @@ func generarXLSX(ctx context.Context, plantilla Plantilla, datos []map[string]an
 		return nil, fmt.Errorf("no se pudo escribir el título: %w", err)
 	}
 
-	// Fila 2: encabezados de las columnas, uno por columna.
+	// Si se indicó la fecha de generación, se imprime en la fila 2 y el resto
+	// del contenido se desplaza una fila hacia abajo.
+	filaEncabezado := 2
+	inicioDatos := 3
+	if !plantilla.GeneradoEn.IsZero() {
+		if err := archivo.SetCellValue(nombreHoja, "A2", "Generado: "+textoGenerado(plantilla.GeneradoEn)); err != nil {
+			return nil, fmt.Errorf("no se pudo escribir la fecha de generación: %w", err)
+		}
+		filaEncabezado = 3
+		inicioDatos = 4
+	}
+
+	// Fila de encabezados de las columnas, uno por columna.
 	for indice, columna := range plantilla.Columnas {
-		celda, err := excelize.CoordinatesToCellName(indice+1, 2)
+		celda, err := excelize.CoordinatesToCellName(indice+1, filaEncabezado)
 		if err != nil {
 			return nil, fmt.Errorf("no se pudo calcular la celda del encabezado: %w", err)
 		}
@@ -53,15 +65,15 @@ func generarXLSX(ctx context.Context, plantilla Plantilla, datos []map[string]an
 		}
 	}
 
-	// Filas de datos a partir de la fila 3. Si falta una clave en el registro,
-	// valorACelda escribe una celda vacía sin provocar error.
+	// Filas de datos a partir de la fila siguiente a los encabezados. Si falta
+	// una clave en el registro, valorACelda escribe una celda vacía sin error.
 	for fila, registro := range datos {
 		// Respetamos la cancelación del contexto en cada fila.
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
 		for indice, columna := range plantilla.Columnas {
-			celda, err := excelize.CoordinatesToCellName(indice+1, fila+3)
+			celda, err := excelize.CoordinatesToCellName(indice+1, inicioDatos+fila)
 			if err != nil {
 				return nil, fmt.Errorf("no se pudo calcular la celda de datos: %w", err)
 			}

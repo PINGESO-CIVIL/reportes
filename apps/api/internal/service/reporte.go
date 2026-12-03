@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 )
 
 // FormatoPDF identifica el formato de salida PDF.
@@ -30,10 +31,15 @@ type Columna struct {
 
 // Plantilla describe la estructura de un reporte: su identificador, su título
 // y la lista de columnas que debe mostrar.
+//
+// GeneradoEn es opcional: si es distinto de cero, el motor imprime una línea
+// con la fecha y hora de generación expresada en la zona horaria del proceso
+// (time.Local, controlada por la variable TZ al arrancar).
 type Plantilla struct {
-	ID       string    `json:"id"`
-	Titulo   string    `json:"titulo"`
-	Columnas []Columna `json:"columnas"`
+	ID         string    `json:"id"`
+	Titulo     string    `json:"titulo"`
+	Columnas   []Columna `json:"columnas"`
+	GeneradoEn time.Time `json:"-"`
 }
 
 // Errores controlados que devuelve el motor. El handler de la API puede
@@ -134,4 +140,14 @@ func valorACelda(valor any) string {
 	default:
 		return fmt.Sprintf("%v", v)
 	}
+}
+
+// formatoGeneracion es la plantilla de fecha y hora usada para imprimir la
+// generación en el reporte. El desfase numérico (-07:00) hace que el resultado
+// sea determinista y verificable bajo distintas zonas horarias.
+const formatoGeneracion = "2006-01-02 15:04:05 -07:00"
+
+// textoGenerado formatea la marca de generación en la zona horaria del proceso.
+func textoGenerado(t time.Time) string {
+	return t.Format(formatoGeneracion)
 }

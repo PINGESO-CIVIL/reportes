@@ -21,11 +21,14 @@ func (v verificadorSimulado) VerificarConexion(_ context.Context) error {
 
 func TestCargarConfiguracion(t *testing.T) {
 	base := map[string]string{
-		"API_PORT":     "8080",
-		"API_ENV":      "dev",
-		"DATABASE_URL": "postgres://reportes:clave@postgres:5432/reportes",
-		"FRONTEND_URL": "http://localhost:5110",
-		"TZ":           "America/Santiago",
+		"API_PORT":               "8080",
+		"API_ENV":                "dev",
+		"DATABASE_URL":           "postgres://reportes:clave@postgres:5432/reportes",
+		"FRONTEND_URL":           "http://localhost:5110",
+		"TZ":                     "America/Santiago",
+		"AUTH_JWKS_URL":          "http://localhost:8080/.well-known/jwks.json",
+		"GESTOR_INFORMACION_URL": "http://localhost:4010",
+		"PLANTILLAS_URL":         "http://localhost:4011",
 	}
 
 	cfg, err := api.CargarConfiguracion(func(k string) string { return base[k] })

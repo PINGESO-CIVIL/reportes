@@ -1,10 +1,10 @@
-import type { SolicitudReporte } from "./descarga-reportes.api"
+import type { EjemploReporte } from "./descarga-reportes.api"
 import { useDescargaReportes } from "./use-descarga-reportes"
 
 interface Props {
   baseUrl: string
   contexto: { permisos: readonly string[] }
-  ejemplo: Omit<SolicitudReporte, "formato">
+  ejemplo: EjemploReporte
 }
 
 export function DescargaReportes({ baseUrl, contexto, ejemplo }: Props) {

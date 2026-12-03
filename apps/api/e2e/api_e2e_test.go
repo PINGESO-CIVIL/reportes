@@ -61,6 +61,9 @@ func TestBinarioSaludYDocs(t *testing.T) {
 		"DATABASE_URL="+dbURL,
 		"FRONTEND_URL=http://localhost:5110",
 		"TZ=America/Santiago",
+		"AUTH_JWKS_URL=http://127.0.0.1:1/jwks.json",
+		"GESTOR_INFORMACION_URL=http://127.0.0.1:1",
+		"PLANTILLAS_URL=http://127.0.0.1:1",
 	)
 	if err := cmd.Start(); err != nil {
 		t.Fatalf("no se pudo iniciar el binario de la API: %v", err)

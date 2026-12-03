@@ -38,13 +38,35 @@ Abre `http://localhost:5110` y descarga el caso de ejemplo en PDF y XLSX.
 La API recibe `POST /api/reportes` con `formato`, la plantilla y las filas en JSON.
 Consulta el contrato interactivo en `http://localhost:5111/api/docs` con `API_ENV=dev`.
 El caso de prueba usa los documentos ficticios DOC-001 y DOC-002. El permiso
-`reportes:generar` se declara en OpenAPI. La autorización efectiva con JWT
-corresponde al Hito 2.
+`reportes:generar` se declara en OpenAPI.
+
+## Hito 2 — Integración real, seguridad y calidad
+
+El endpoint `POST /api/reportes` exige un JWT válido contra `AUTH_JWKS_URL`
+(EdDSA/RS256) y el permiso `reportes:generar`. Errores en RFC 9457
+(`application/problem+json`).
+
+- **Plantilla y datos inline o desde G2/G3.** Los campos `plantilla` y `datos`
+  siguen siendo válidos, y se añade `origen` (opcional) con `plantilla_id` y
+  `lote_id` para consultar Plantillas (G3) y Gestor de Información (G2).
+- **Persistencia.** Goose migra el esquema y el servicio registra cada
+  generación en la tabla `auditoria_reportes` (quién, qué y cuándo).
+- **Pruebas E2E.** Flujo encadenado G2/G3 → PDF/XLSX → auditoría, con golden en
+  `apps/api/e2e/testdata/*.golden.md` y verificación de zonas horarias (UTC,
+  Pacific/Auckland, America/Santiago). Se ejecutan con Testcontainers (o
+  `TEST_DATABASE_URL`): `pnpm test:e2e:api`.
+- **Cobertura.** Go vía `coverage.out` y frontend vía `apps/web/coverage/lcov.info`.
+
+### Generar el SBOM CycloneDX (entrega)
+
+```bash
+make sbom
+```
 
 ### Contratos externos
 
 - G2: [Gestor de Información, revisión importada](https://github.com/PINGESO-CIVIL/gestor-de-info/blob/7732884be229e01d23eca69ff16275455f6834f4/contracts/openapi.yaml).
-- G3: [Plantillas, revisión de main](https://github.com/PINGESO-CIVIL/Microservicio-Plantilla-Reporte/blob/d4b71217b6169cc8621ec93bb696e7bab6c28560/contracts/openapi.yaml). Falta confirmar cómo G3 modela las columnas y campos dentro de `contenido`.
+- G3: [Plantillas, revisión de main](https://github.com/PINGESO-CIVIL/Microservicio-Plantilla-Reporte/blob/d4b71217b6169cc8621ec93bb696e7bab6c28560/contracts/openapi.yaml).
 
 Regenera los clientes con `node scripts/codegen-externos.mjs` desde la raíz.
 Puedes levantar ambos mocks con estos comandos en terminales separadas:
