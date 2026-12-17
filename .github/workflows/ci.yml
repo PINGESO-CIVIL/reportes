@@ -76,6 +76,9 @@ jobs:
   imagen:
     needs: [calidad, seguridad]
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: docker build --pull -f apps/api/Dockerfile --build-arg VERSION=${GITHUB_SHA::7} -t api:ci .
@@ -95,3 +98,18 @@ jobs:
           ignore-unfixed: true
           exit-code: "1"
       - run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock goodwithtech/dockle:${DOCKLE_VERSION} --exit-code 1 --exit-level warn api:ci
+
+      - name: Publicar imágenes de Reportes en GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+          for componente in api web; do
+            imagen="ghcr.io/pingeso-civil/reportes-${componente}"
+            docker tag "${componente}:ci" "${imagen}:${GITHUB_SHA}"
+            docker tag "${componente}:ci" "${imagen}:latest"
+            docker push "${imagen}:${GITHUB_SHA}"
+            docker push "${imagen}:latest"
+          done
